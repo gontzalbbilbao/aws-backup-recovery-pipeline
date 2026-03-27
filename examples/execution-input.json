@@ -1,0 +1,14 @@
+{
+  "s3_input_uri": "s3://company-data-raw/mysql-dumps/tenant=tenant-a/backup_date=2026-03-24/tenant-a-202603240300.sql.gz",
+  "tenant": "tenant-a",
+  "backup_date": "2026-03-24",
+  "table_include_list": [
+    "absence_establishment",
+    "employees"
+  ],
+  "force_reprocess": false,
+  "requested_by": "developer@example.com"
+}
+
+
+

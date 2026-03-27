@@ -1,0 +1,14 @@
+aws_region                  = "eu-west-1"
+name_prefix                 = "rds-backup-analytics-dev"
+lambda_artifact_path        = "../../../artifacts/control-plane.zip"
+transformer_container_image = "123456789012.dkr.ecr.eu-west-1.amazonaws.com/rds-backup-analytics/backup-transformer:0.2.0"
+transformer_version         = "0.2.0"
+vpc_id                      = "vpc-0123456789abcdef0"
+private_subnet_ids          = ["subnet-11111111111111111", "subnet-22222222222222222"]
+runs_table_name             = "mysql-backup-pipeline-runs"
+
+tags = {
+  project     = "rds-backup-analytics"
+  environment = "dev"
+  owner       = "data-platform"
+}

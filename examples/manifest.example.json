@@ -1,0 +1,90 @@
+{
+  "run_id": "run-20260325-001",
+  "status": "SUCCEEDED",
+  "s3_input_uri": "s3://company-data-raw/mysql-dumps/tenant=tenant-a/backup_date=2026-03-24/tenant-a-202603240300.sql.gz",
+  "tenant": "tenant-a",
+  "backup_date": "2026-03-24",
+  "requested_tables": [
+    "absence_establishment",
+    "employees"
+  ],
+  "detected_tables": [
+    "absence_establishment",
+    "employees",
+    "establishments"
+  ],
+  "processed_tables": [
+    "absence_establishment",
+    "employees"
+  ],
+  "row_count_by_table": {
+    "absence_establishment": 1923,
+    "employees": 234
+  },
+  "output_prefix": "s3://company-data-curated/mysql-backup-lake/",
+  "table_schemas": {
+    "absence_establishment": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "employee_id",
+          "type": "string"
+        },
+        {
+          "name": "created_at",
+          "type": "string"
+        }
+      ],
+      "partition_keys": [
+        {
+          "name": "tenant",
+          "type": "string"
+        },
+        {
+          "name": "backup_date",
+          "type": "date"
+        }
+      ],
+      "table_s3_prefix": "s3://company-data-curated/mysql-backup-lake/table_name=absence_establishment/",
+      "row_count": 1923
+    },
+    "employees": {
+      "columns": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "email",
+          "type": "string"
+        }
+      ],
+      "partition_keys": [
+        {
+          "name": "tenant",
+          "type": "string"
+        },
+        {
+          "name": "backup_date",
+          "type": "date"
+        }
+      ],
+      "table_s3_prefix": "s3://company-data-curated/mysql-backup-lake/table_name=employees/",
+      "row_count": 234
+    }
+  },
+  "started_at": "2026-03-25T10:10:00Z",
+  "finished_at": "2026-03-25T10:24:31Z",
+  "transformer_version": "0.2.0",
+  "warnings": []
+}
+
+
+

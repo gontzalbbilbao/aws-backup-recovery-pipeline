@@ -1,0 +1,122 @@
+{
+  "Comment": "MySQL backup analytics pipeline MVP",
+  "StartAt": "ValidateAndRegister",
+  "States": {
+    "ValidateAndRegister": {
+      "Type": "Task",
+      "Resource": "${validate_lambda_arn}",
+      "ResultPath": "$.control_plane",
+      "OutputPath": "$",
+      "Next": "RunTransformer",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailure"
+        }
+      ]
+    },
+    "RunTransformer": {
+      "Type": "Task",
+      "Resource": "arn:aws:states:::ecs:runTask.sync",
+      "Parameters": {
+        "LaunchType": "FARGATE",
+        "Cluster": "${ecs_cluster_arn}",
+        "TaskDefinition": "${ecs_task_definition_arn}",
+        "NetworkConfiguration": {
+          "AwsvpcConfiguration": {
+            "AssignPublicIp": "DISABLED",
+            "SecurityGroups": ${ecs_security_group_ids},
+            "Subnets": ${private_subnet_ids}
+          }
+        },
+        "Overrides": {
+          "ContainerOverrides": [
+            {
+              "Name": "${container_name}",
+              "Environment": [
+                {
+                  "Name": "PIPELINE_PAYLOAD",
+                  "Value.$": "States.JsonToString($.control_plane)"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "ResultPath": "$.transformer",
+      "Next": "RegisterGlueCatalog",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailure"
+        }
+      ]
+    },
+    "RegisterGlueCatalog": {
+      "Type": "Task",
+      "Resource": "${register_glue_catalog_lambda_arn}",
+      "Parameters": {
+        "run_id.$": "$.control_plane.run_id",
+        "tenant.$": "$.control_plane.tenant",
+        "backup_date.$": "$.control_plane.backup_date",
+        "manifest_prefix.$": "$.control_plane.manifest_prefix"
+      },
+      "ResultPath": "$.glue_catalog",
+      "Next": "FinalizeRun",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailure"
+        }
+      ]
+    },
+    "FinalizeRun": {
+      "Type": "Task",
+      "Resource": "${finalize_lambda_arn}",
+      "Parameters": {
+        "run_id.$": "$.control_plane.run_id",
+        "status": "SUCCEEDED",
+        "transformer.$": "$.transformer",
+        "glue_catalog.$": "$.glue_catalog"
+      },
+      "ResultPath": "$.finalize",
+      "Next": "Success",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "MarkFailure"
+        }
+      ]
+    },
+    "MarkFailure": {
+      "Type": "Task",
+      "Resource": "${finalize_lambda_arn}",
+      "Parameters": {
+        "run_id.$": "$.control_plane.run_id",
+        "status": "FAILED",
+        "error.$": "$.error",
+        "transformer.$": "$.transformer"
+      },
+      "ResultPath": "$.failed_finalize",
+      "Next": "Failure"
+    },
+    "Success": {
+      "Type": "Succeed"
+    },
+    "Failure": {
+      "Type": "Fail"
+    }
+  }
+}
